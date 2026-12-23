@@ -3,6 +3,11 @@
 本固件按 MaoWrt 公开配方，将目标设备设为 `redmi_ax6-stock`（上游 `VIKINGYFY/immortalwrt` 分支 `owrt`）编译，
 与 Redmi AX6 的 immortalwrt `redmi_ax6-stock`（原厂 UBI 布局：UBI 卷 0 = kernel、卷 1 = rootfs，`root=/dev/ubiblock0_1`）保持一致。
 
+## 源码基线（与官方 maowrt v2026.12.22 AX6 包一致）
+- 上游：`VIKINGYFY/immortalwrt` 分支 `main` 提交 `f9b0ce7650fdcc7f4793256a3ae43c1132e2bc49`（ImmortalWRT SNAPSHOT `r42672-f9b0ce7650`，2026-10-15）
+- 内核：Linux **6.18.55**，apk 包管理体系，307 个包（与官方 AX6 包同一份 apk 清单）
+- 差异仅一处：设备目标 `redmi_ax6-stock`（原厂 stock UBI 布局）而非 `redmi_ax6`，以匹配本机 mtd12 102.25MiB 与 `root=/dev/ubiblock0_1`
+
 ## 适用前提
 - 设备：Redmi 红米路由器 AX6（IPQ8071A · 1GB 内存硬改 · 128MB NAND，无 USB）
 - 本机实测布局（2026-12-23）：板名 `redmi,ax6-stock`，mtd12 rootfs 102.25MiB（0x6640000），UBI 卷 kernel+rootfs+rootfs_data，`root=/dev/ubiblock0_1`，U-Boot 为 pepe2k u-boot_mod `U-Boot 2016.01 (Dec 26 2021 - 16:35:38 +0800)`
