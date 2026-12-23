@@ -1,6 +1,6 @@
 # Redmi AX6 · redmi_ax6-stock（原厂 UBI 布局）刷机说明
 
-本固件按 MaoWrt 公开配方，将目标设备设为 `redmi_ax6-stock`（上游 `VIKINGYFY/immortalwrt` 分支 `main`）编译，
+本固件按 MaoWrt 公开配方，将目标设备设为 `redmi_ax6-stock`（上游 `VIKINGYFY/immortalwrt` 分支 `owrt`）编译，
 与 Redmi AX6 的 immortalwrt `redmi_ax6-stock`（原厂 UBI 布局：UBI 卷 0 = kernel、卷 1 = rootfs，`root=/dev/ubiblock0_1`）保持一致。
 
 ## 源码基线（与官方 maowrt v2026.12.22 AX6 包一致）
@@ -21,8 +21,3 @@
 
 ## 回滚
 保留当前 immortalwrt `redmi_ax6-stock` 的 sysupgrade 包，刷完后如异常可在 U-Boot 恢复或重新升级回滚包（不保留配置）。
-
-## 默认配置说明（NAT1 全锥形）
-- 官方猫饭默认启用 QCA NSS ECM 硬件加速（`/etc/init.d/qca-nss-ecm`，开机 S26 启动），但 `ecm.ko` 无 fullcone 实现且会绕过 nft fullcone 规则，全锥形 NAT1 会失效（NAT 类型测不出）。
-- 本固件对 `redmi-ax6-stock` 默认：ECM 服务启动为空操作（由 `files/etc/init.d/qca-nss-ecm` 按板名门控），`firewall` 设为 `flow_offloading=1`、`flow_offloading_hw=1`、`fullcone=1`（与旧版 ImmortalWRT 可用配置一致）；包清单不变。
-- 如需恢复 ECM 加速：`touch /etc/maowrt-enable-nss-ecm && reboot`（会牺牲全锥形 NAT1）。

@@ -371,17 +371,6 @@ mkdir -p "$SRC_DIR/files/etc/uci-defaults"
 cp -a "$MAOWRT_ROOT/files/etc/uci-defaults/99-maowrt-defaults" "$SRC_DIR/files/etc/uci-defaults/99-maowrt-defaults"
 chmod 0755 "$SRC_DIR/files/etc/uci-defaults/99-maowrt-defaults"
 
-# AX6 stock (1GB / stock layout): QCA NSS ECM has no fullcone support and bypasses
-# the nft fullcone rules (NAT1 detection fails). Disable ECM on this device only,
-# keep NSS WiFi offload + pbuf, and use fw4 flow offloading instead.
-if [ "$DEV_SLUG" = "redmi-ax6-stock" ]; then
-  mkdir -p "$SRC_DIR/files/etc/init.d"
-  cp -a "$MAOWRT_ROOT/files/etc/init.d/qca-nss-ecm" "$SRC_DIR/files/etc/init.d/qca-nss-ecm"
-  chmod 0755 "$SRC_DIR/files/etc/init.d/qca-nss-ecm"
-  cp -a "$MAOWRT_ROOT/files/etc/uci-defaults/97-ax6-stock-nat1" "$SRC_DIR/files/etc/uci-defaults/97-ax6-stock-nat1"
-  chmod 0755 "$SRC_DIR/files/etc/uci-defaults/97-ax6-stock-nat1"
-fi
-
 if [ "$DEV_USB_LITE" = "1" ]; then
   mkdir -p "$SRC_DIR/files/etc/hotplug.d/net"
   cp -a "$MAOWRT_ROOT/files/etc/hotplug.d/net/99-maowrt-usbwan" "$SRC_DIR/files/etc/hotplug.d/net/99-maowrt-usbwan"
