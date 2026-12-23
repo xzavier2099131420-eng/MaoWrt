@@ -117,6 +117,26 @@ else
     echo 'src-git istore https://github.com/linkease/istore.git;main' >> feeds.conf.default
 
   ./scripts/feeds update -a
+
+  # Optional exact feed pinning: reproduce the official build's feed commit for luci/packages
+  # (feeds are otherwise rolling HEAD; e.g. luci 26.349~5ee584a / tailscale 1.106.4-r1)
+  for _fed in luci packages; do
+    _pin_name="$(echo "$_fed" | tr 'a-z' 'A-Z')"
+    _pin_var="DEV_FEED_PIN_${_pin_name}"
+    _pin="${!_pin_var:-}"
+    if [ -n "$_pin" ] && [ -d "feeds/$_fed/.git" ]; then
+      echo "[FEEDS] Pinning feeds/$_fed -> $_pin"
+      git -C "feeds/$_fed" fetch --depth=1 origin "$_pin" 2>/dev/null || git -C "feeds/$_fed" fetch origin "$_pin" 2>/dev/null || true
+      git -C "feeds/$_fed" checkout --quiet --detach "$_pin"
+      _got="$(git -C "feeds/$_fed" rev-parse HEAD)"
+      if [ "$_got" != "$_pin" ]; then
+        echo "[FATAL] feeds/$_fed pin mismatch: want=$_pin got=$_got" >&2
+        exit 1
+      fi
+      echo "[FEEDS] feeds/$_fed pinned @ $(git -C "feeds/$_fed" rev-parse --short=9 HEAD) ($(git -C "feeds/$_fed" log -1 --format=%cs))"
+    fi
+  done
+
   if [ -f feeds/packages/lang/rust/Makefile ]; then
     sed -i 's/ci-llvm=true/ci-llvm=false/g' feeds/packages/lang/rust/Makefile || true
   fi
@@ -143,16 +163,30 @@ else
   rm -rf package/maofan /tmp/maofan-pkgs
   mkdir -p package/maofan /tmp/maofan-pkgs
 
-  git clone --depth=1 https://github.com/huladabang/luci-theme-maofan.git /tmp/maofan-pkgs/luci-theme-maofan
+  maofan_clone() {  # $1=url $2=dest $3=optional commit pin
+    local _url="$1" _dest="$2" _pin="${3:-}"
+    git clone --depth=1 "$_url" "$_dest"
+    if [ -n "$_pin" ]; then
+      git -C "$_dest" fetch --depth=1 origin "$_pin" 2>/dev/null || git -C "$_dest" fetch origin "$_pin" 2>/dev/null || true
+      git -C "$_dest" checkout --quiet --detach "$_pin"
+      if [ "$(git -C "$_dest" rev-parse HEAD)" != "$_pin" ]; then
+        echo "[FATAL] maofan pin mismatch: $_url@$_pin" >&2
+        exit 1
+      fi
+      echo "[MAOFAN] $_url pinned @ $(git -C "$_dest" rev-parse --short=9 HEAD)"
+    fi
+  }
+
+  maofan_clone https://github.com/huladabang/luci-theme-maofan.git /tmp/maofan-pkgs/luci-theme-maofan "${DEV_MAOFAN_THEME_COMMIT:-}"
   cp -a /tmp/maofan-pkgs/luci-theme-maofan/packages/luci-theme-maofan package/maofan/
   cp -a /tmp/maofan-pkgs/luci-theme-maofan/packages/luci-app-maofan package/maofan/
   cp -a /tmp/maofan-pkgs/luci-theme-maofan/packages/maofan-data package/maofan/
   cp -a /tmp/maofan-pkgs/luci-theme-maofan/packages/maofan-stun package/maofan/
 
-  git clone --depth=1 https://github.com/huladabang/luci-app-device-gateway.git /tmp/maofan-pkgs/luci-app-device-gateway
+  maofan_clone https://github.com/huladabang/luci-app-device-gateway.git /tmp/maofan-pkgs/luci-app-device-gateway "${DEV_MAOFAN_GATEWAY_COMMIT:-}"
   cp -a /tmp/maofan-pkgs/luci-app-device-gateway package/maofan/luci-app-device-gateway
 
-  git clone --depth=1 https://github.com/huladabang/openlist-quark-lite.git /tmp/maofan-pkgs/openlist-quark-lite
+  maofan_clone https://github.com/huladabang/openlist-quark-lite.git /tmp/maofan-pkgs/openlist-quark-lite "${DEV_MAOFAN_QUARK_COMMIT:-}"
   cp -a /tmp/maofan-pkgs/openlist-quark-lite/quark-webdav-lite package/maofan/quark-webdav-lite
 
   rm -rf /tmp/maofan-pkgs
