@@ -1,0 +1,17 @@
+# Redmi AX6 · redmi_ax6-stock（原厂 UBI 布局）刷机说明
+
+本固件按 MaoWrt 公开配方，将目标设备设为 `redmi_ax6-stock`（上游 `VIKINGYFY/immortalwrt` 分支 `owrt`）编译，
+与 Redmi AX6 的 immortalwrt `redmi_ax6-stock`（原厂 UBI 布局：UBI 卷 0 = kernel、卷 1 = rootfs，`root=/dev/ubiblock0_1`）保持一致。
+
+## 适用前提
+- 设备：Redmi 红米路由器 AX6（IPQ8071A · 512MB RAM · 128MB NAND，无 USB）
+- 当前系统：同板名 `redmi_ax6-stock` 且同布局的 OpenWrt/immortalwrt（后台或 SSH 可执行 `sysupgrade`）
+- **不适用**：小米原厂系统、`redmi_ax6`（标准单大分区扩容布局 / 35.75M ubi_kernel + 82.125M 单卷 rootfs）、ubootmod 或任何第三方改版 U-Boot 布局
+
+## 升级方式
+1. 备份当前配置：`sysupgrade -b /tmp/backup.tar.gz`，并确认已有 ART/CAL 等完整分区备份。
+2. 进入当前系统后台「系统 → 备份与升级」，上传 `maowrt-*-redmi-ax6-stock-squashfs-sysupgrade.bin`，**首次跨固件切换取消勾选保留配置**。
+3. 刷完默认后台 `http://192.168.6.1`，账号 `root`，初始空密码；默认 Wi-Fi `MaoWrt-2.4G` / `MaoWrt-5G`（初始无密码，请尽快设置）。
+
+## 回滚
+保留当前 immortalwrt `redmi_ax6-stock` 的 sysupgrade 包，刷完后如异常可在 U-Boot 恢复或重新升级回滚包（不保留配置）。

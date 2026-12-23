@@ -844,6 +844,36 @@
       "flash_guide": "docs/flash-guides/xiaomi-be10000.md",
       "article_url": "https://mao.fan/rom",
       "spec_url": "https://mao.fan/rom"
+    },
+    {
+      "slug": "redmi-ax6-stock",
+      "web_slug": "redmi-ax6",
+      "name": "Redmi 红米路由器 AX6 (stock layout)",
+      "vendor": "Redmi",
+      "model": "AX6 (redmi_ax6-stock · 原厂 UBI 布局)",
+      "soc": "IPQ8071A",
+      "ram": "512MB",
+      "flash": "128MB NAND",
+      "storage_type": "nand",
+      "wifi": "Wi-Fi 6 (AX3000 · ath11k + NSS 硬件加速)",
+      "ports": "4×千兆",
+      "ubi_size_mib": 82.125,
+      "kernel_in_ubi": true,
+      "repo": "https://github.com/VIKINGYFY/immortalwrt.git",
+      "branch": "owrt",
+      "commit": "",
+      "source_group": "vikingyfy-qualcommax",
+      "base_defconfig": "",
+      "platform_config": "configs/platforms/vikingyfy-qualcommax-nss.config",
+      "usb_lite": false,
+      "device_config": "configs/devices/redmi-ax6-stock.config",
+      "target": "qualcommax",
+      "subtarget": "ipq807x",
+      "device_profile": "redmi_ax6-stock",
+      "sysupgrade_glob": "*redmi_ax6-stock-squashfs-sysupgrade.bin",
+      "flash_guide": "docs/flash-guides/redmi-ax6-stock.md",
+      "article_url": "https://mao.fan/rom/redmi-ax6",
+      "spec_url": "https://mao.fan/Router/Redmi/AX6"
     }
   ]
 }
