@@ -4,7 +4,8 @@
 与 Redmi AX6 的 immortalwrt `redmi_ax6-stock`（原厂 UBI 布局：UBI 卷 0 = kernel、卷 1 = rootfs，`root=/dev/ubiblock0_1`）保持一致。
 
 ## 适用前提
-- 设备：Redmi 红米路由器 AX6（IPQ8071A · 512MB RAM · 128MB NAND，无 USB）
+- 设备：Redmi 红米路由器 AX6（IPQ8071A · 1GB 内存硬改 · 128MB NAND，无 USB）
+- 本机实测布局（2026-12-23）：板名 `redmi,ax6-stock`，mtd12 rootfs 102.25MiB（0x6640000），UBI 卷 kernel+rootfs+rootfs_data，`root=/dev/ubiblock0_1`，U-Boot 为 pepe2k u-boot_mod `U-Boot 2016.01 (Dec 26 2021 - 16:35:38 +0800)`
 - 当前系统：同板名 `redmi_ax6-stock` 且同布局的 OpenWrt/immortalwrt（后台或 SSH 可执行 `sysupgrade`）
 - **不适用**：小米原厂系统、`redmi_ax6`（标准单大分区扩容布局 / 35.75M ubi_kernel + 82.125M 单卷 rootfs）、ubootmod 或任何第三方改版 U-Boot 布局
 
