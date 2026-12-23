@@ -878,7 +878,8 @@
       "feed_pin_packages": "aceb64b9aeddc797ceef77ed188f2bfd6fe57c7a",
       "maofan_theme_commit": "b462e42bf99ee4f79a8592eab0c0f06af734decb",
       "maofan_gateway_commit": "c593d0d4407dfa4505bf055afa01082ce1af682c",
-      "maofan_quark_commit": "14e488711ed972a2f5257bcabf6b3c31f3b64608"
+      "maofan_quark_commit": "14e488711ed972a2f5257bcabf6b3c31f3b64608",
+      "feed_packages_overlay": "2ae29a3b91592a597af54299b48e99dd47d888fd:net/miniupnpd"
     }
   ]
 }

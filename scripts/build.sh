@@ -127,7 +127,12 @@ else
     if [ -n "$_pin" ] && [ -d "feeds/$_fed/.git" ]; then
       echo "[FEEDS] Pinning feeds/$_fed -> $_pin"
       git -C "feeds/$_fed" fetch --depth=1 origin "$_pin" 2>/dev/null || git -C "feeds/$_fed" fetch origin "$_pin" 2>/dev/null || true
-      git -C "feeds/$_fed" checkout --quiet --detach "$_pin"
+      if [ "$_fed" = "luci" ]; then
+        # keep a local branch named master at the pinned commit so LuCI reports "LuCI Master"
+        git -C "feeds/$_fed" checkout --quiet -B master "$_pin"
+      else
+        git -C "feeds/$_fed" checkout --quiet --detach "$_pin"
+      fi
       _got="$(git -C "feeds/$_fed" rev-parse HEAD)"
       if [ "$_got" != "$_pin" ]; then
         echo "[FATAL] feeds/$_fed pin mismatch: want=$_pin got=$_got" >&2
@@ -136,6 +141,19 @@ else
       echo "[FEEDS] feeds/$_fed pinned @ $(git -C "feeds/$_fed" rev-parse --short=9 HEAD) ($(git -C "feeds/$_fed" log -1 --format=%cs))"
     fi
   done
+
+  # Optional per-path overlay from another commit of a pinned feed:
+  # format "<commit-sha>:<path1> <path2>" (e.g. newer net/miniupnpd packaging on top of an older packages pin)
+  if [ -n "${DEV_FEED_PACKAGES_OVERLAY:-}" ] && [ -d feeds/packages/.git ]; then
+    _ov_ref="${DEV_FEED_PACKAGES_OVERLAY%%:*}"
+    _ov_paths="${DEV_FEED_PACKAGES_OVERLAY#*:}"
+    echo "[FEEDS] Overlaying feeds/packages paths from $_ov_ref: $_ov_paths"
+    git -C feeds/packages fetch --depth=1 origin "$_ov_ref" 2>/dev/null || git -C feeds/packages fetch origin "$_ov_ref" 2>/dev/null || true
+    # shellcheck disable=SC2086
+    git -C feeds/packages checkout "$_ov_ref" -- $_ov_paths
+    echo "[FEEDS] Overlay applied: $(git -C feeds/packages diff --stat "$DEV_FEED_PIN_PACKAGES" -- $_ov_paths | tail -1)"
+    git -C feeds/packages reset --quiet
+  fi
 
   if [ -f feeds/packages/lang/rust/Makefile ]; then
     sed -i 's/ci-llvm=true/ci-llvm=false/g' feeds/packages/lang/rust/Makefile || true
@@ -305,11 +323,22 @@ from pathlib import Path
 p = Path("package/network/config/wifi-scripts/files/lib/wifi/mac80211.uc")
 txt = p.read_text(encoding="utf-8")
 # 2a) Legacy stdout-UCI mac80211.uc (immortalwrt/master & VIKINGYFY main)
-new_expr = 'band_name == "2g" ? "MaoWrt-2.4G" : (band_name == "5g" ? "MaoWrt-5G" : (band_name == "6g" ? "MaoWrt-6G" : "MaoWrt"))'
+# SSID policy identical to official MaoWrt AX6 image: 2.4G -> MaoWrt-2.4G; 5G VHT -> MaoWrt-IoT (disabled),
+# first non-VHT 5G -> MaoWrt-5G, second -> MaoWrt-5.8G; 6G -> MaoWrt-6G
+if "let idx = 0;\nlet commit;" in txt:
+    txt = txt.replace("let idx = 0;\nlet commit;", "let idx = 0;\nlet seen_5g_main = 0;\nlet commit;", 1)
 for old_lit in ['"ImmortalWrt"', '"OpenWrt"', "'ImmortalWrt'", "'OpenWrt'", "'OWRT'", '"OWRT"']:
     target = f"defaults?.ssid || {old_lit}"
     if target in txt:
-        txt = txt.replace(target, f"defaults?.ssid || ({new_expr})")
+        txt = txt.replace(
+            target,
+            'defaults?.ssid || (band_name == "2g" ? "MaoWrt-2.4G" : (band_name == "5g" ? ((true && substr(htmode, 0, 3) == "VHT") ? "MaoWrt-IoT" : (seen_5g_main++ == 0 ? "MaoWrt-5G" : "MaoWrt-5.8G")) : (band_name == "6g" ? "MaoWrt-6G" : "MaoWrt")))',
+        )
+if "set ${si}.disabled='0'" in txt:
+    txt = txt.replace(
+        "set ${si}.disabled='0'",
+        'set ${si}.disabled=\'${(band_name == "5g" && substr(htmode, 0, 3) == "VHT") ? "1" : "0"}\'',
+    )
 old_enc_block = "set ${si}.encryption='${defaults?.encryption || 'psk2+ccmp'}'\nset ${si}.key='${defaults?.key || '12345678'}'"
 if old_enc_block in txt:
     txt = txt.replace(old_enc_block, "set ${si}.encryption='${defaults?.encryption || encryption}'\nset ${si}.key='${defaults?.key || ''}'")

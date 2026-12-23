@@ -52,19 +52,22 @@ if uci -q get firewall.@defaults[0] >/dev/null 2>&1; then
 	else
 		uci -q set firewall.@defaults[0].fullcone6='1'
 	fi
-	# For mainline mt76 builds without proprietary mediatek_hnat module, enable firewall4 HW flow offload + WED
-	if [ ! -f /etc/init.d/turboacc ] && ls /lib/modules/*/mt7996e.ko >/dev/null 2>&1; then
+	# For mainline mt76 / Airoha AN7581 NPU builds without proprietary mediatek_hnat / NSS / QCA PPE daemon,
+	# enable firewall4 HW flow offload (+ WED when mt7996e is present)
+	if [ ! -f /etc/init.d/turboacc ] && { ls /lib/modules/*/mt7996e.ko >/dev/null 2>&1 || [ -f /lib/firmware/airoha/en7581_npu_data.bin ]; }; then
 		uci -q set firewall.@defaults[0].flow_offloading='1'
 		uci -q set firewall.@defaults[0].flow_offloading_hw='1'
-		rm -f /etc/modules.d/99-mt7996e-wed 2>/dev/null || true
-		found_mt7996e=0
-		for modf in /etc/modules.d/*mt7996e*; do
-			if [ -f "$modf" ]; then
-				sed -i 's/^mt7996e$/mt7996e wed_enable=Y/' "$modf"
-				found_mt7996e=1
-			fi
-		done
-		[ "$found_mt7996e" = "1" ] || echo "mt7996e wed_enable=Y" > /etc/modules.d/mt7996e
+		if ls /lib/modules/*/mt7996e.ko >/dev/null 2>&1; then
+			rm -f /etc/modules.d/99-mt7996e-wed 2>/dev/null || true
+			found_mt7996e=0
+			for modf in /etc/modules.d/*mt7996e*; do
+				if [ -f "$modf" ]; then
+					sed -i 's/^mt7996e$/mt7996e wed_enable=Y/' "$modf"
+					found_mt7996e=1
+				fi
+			done
+			[ "$found_mt7996e" = "1" ] || echo "mt7996e wed_enable=Y" > /etc/modules.d/mt7996e
+		fi
 	fi
 	uci -q commit firewall
 fi
